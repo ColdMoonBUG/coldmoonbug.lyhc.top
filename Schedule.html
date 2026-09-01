@@ -1,13 +1,9 @@
-<!-- 代码均由ChatGPT生成，如有侵权请联系作者删除
-作者：张敬玉
--->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="/js/favicon-loader.js"></script>
-    <title>课程表</title> <!-- 修改 title 为更通用的 "课程表" -->
+    <title>课程表</title>
     <style>
         body {
             font-family: 'Arial', sans-serif;
@@ -17,26 +13,32 @@
         }
         .header-container {
             display: flex;
-            flex-direction: column; /* 修改为垂直排列标题和日期 */
-            justify-content: center; /* 水平居中 */
-            align-items: center; /* 垂直居中 */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
             margin-bottom: 20px;
         }
         h1 {
             text-align: center;
-            margin-bottom: 5px; /* 标题和日期之间增加间距 */
+            margin-bottom: 5px;
             color: #2c3e50;
         }
-        #date-display { /* 日期显示元素样式 */
+        #date-display {
             text-align: center;
             font-size: 1.1em;
             color: #555;
-            margin-bottom: 15px; /* 日期和按钮之间增加间距 */
+            margin-bottom: 15px;
         }
-        .nav-button-container { /* 按钮容器 */
+        .week-display {
+            text-align: center;
+            font-size: 0.95em;
+            color: #888;
+            margin-bottom: 10px;
+        }
+        .nav-button-container {
             display: flex;
-            justify-content: center; /* 按钮水平居中 */
-            gap: 15px; /* 按钮之间间距 */
+            justify-content: center;
+            gap: 15px;
         }
         .nav-button {
             padding: 8px 15px;
@@ -105,33 +107,84 @@
 </head>
 <body>
     <div class="header-container">
-        <h1>课程表</h1> <!-- 修改标题为更通用的 "课程表" -->
-        <p id="date-display"></p> <!-- 添加日期显示元素 -->
+        <h1>课程表</h1>
+        <p id="date-display"></p>
+        <p id="week-display" class="week-display"></p>
     </div>
-    <div class="nav-button-container"> <!-- 按钮容器 -->
+    <div class="nav-button-container">
         <button id="yesterdayBtn" class="nav-button">昨天课表</button>
         <button id="tomorrowBtn" class="nav-button">明天课表</button>
     </div>
 
-    <div id="schedule-container">
-        <!-- 课程信息将在这里动态生成 -->
-    </div>
+    <div id="schedule-container"></div>
 
     <script>
         const sectionTimes = {
-            "第一大节": "8:30 - 10:00",
-            "第二大节": "10:20 - 11:50",
-            "第三大节": "14:20 - 15:50",
-            "第四大节": "16:00 - 17:30",
-            "第五大节": "17:40 - 18:40",
-            "第六大节": "19:00 - 20:30",
+            "第一大节": "08:00 - 09:40",
+            "第二大节": "10:00 - 11:40",
+            "第三大节": "11:45 - 14:50",
+            "第四大节": "15:00 - 16:40",
+            "第五大节": "17:00 - 18:40",
+            "第六大节": "19:10 - 20:50",
         };
         const sections = ["第一大节","第二大节","第三大节","第四大节","第五大节","第六大节"];
+
+        // 学期第一周周一
+        const TERM_START_MONDAY = new Date(2026, 7, 24); // 2026-08-24
+        const WEEK_RANGE = [2, 17]; // 上课周次 2-17
+
+        // 课程数据：key = "weekday_section"，weekday 1-5, section 1-6
+        const courseData = {
+            // 周一
+            "1_1": [
+                { course_name: "Web编程基础", classroom: "明德楼01305（软件测试实验室）", teacher_name: "张千龙", other_info: ["2-17周", "第1-2节"] }
+            ],
+            "1_2": [
+                { course_name: "计算机组成原理", classroom: "综合教学楼04B401", teacher_name: "孙民瑞", other_info: ["2-17周", "第3-4节"] }
+            ],
+            "1_4": [
+                { course_name: "数据结构", classroom: "明德楼01310（计算机综合实验室）", teacher_name: "李楷", other_info: ["2-17周", "第7-8节"] }
+            ],
+            // 周二
+            "2_4": [
+                { course_name: "数据库应用", classroom: "明德楼01305（软件测试实验室）", teacher_name: "龚玲", other_info: ["2-17周", "第7-8节"] }
+            ],
+            "2_5": [
+                { course_name: "数据结构", classroom: "综合教学楼04C216", teacher_name: "李楷", other_info: ["2-17周", "第9-10节"] }
+            ],
+            // 周三
+            "3_1": [
+                { course_name: "Java程序设计(一)", classroom: "综合教学楼04C411", teacher_name: "张国强", other_info: ["2-17周", "第1-2节"] }
+            ],
+            "3_4": [
+                { course_name: "计算机组成原理", classroom: "综合教学楼04C403", teacher_name: "孙民瑞", other_info: ["2-17周", "第7-8节"] }
+            ],
+            // 周四
+            "4_2": [
+                { course_name: "数据库应用", classroom: "综合教学楼04C209", teacher_name: "龚玲", other_info: ["2-17周", "第3-4节"] }
+            ],
+            // 周五
+            "5_1": [
+                { course_name: "数据结构", classroom: "综合教学楼04C201", teacher_name: "李楷", other_info: ["2-17周", "第1-2节"] }
+            ],
+            "5_2": [
+                { course_name: "Java程序设计(一)", classroom: "明德楼01305（软件测试实验室）", teacher_name: "张国强", other_info: ["2-17周", "第3-4节"] }
+            ],
+            "5_4": [
+                { course_name: "Web编程基础", classroom: "明德楼01305（软件测试实验室）", teacher_name: "张千龙", other_info: ["2-17周", "第7-8节"] }
+            ],
+            // 周二额外：计算机组成原理 7-14周 第1-2节
+            "2_1": [
+                { course_name: "计算机组成原理", classroom: "信工楼03404（计算机组成原理实验室）", teacher_name: "孙民瑞", other_info: ["7-14周", "第1-2节"] }
+            ],
+        };
+
         const yesterdayBtn = document.getElementById('yesterdayBtn');
         const tomorrowBtn = document.getElementById('tomorrowBtn');
-        const dateDisplay = document.getElementById('date-display'); // 获取日期显示元素
+        const dateDisplay = document.getElementById('date-display');
+        const weekDisplay = document.getElementById('week-display');
 
-        let currentDate = new Date(); // 使用 Date 对象跟踪当前日期
+        let currentDate = new Date();
 
         function formatDate(date) {
             const year = date.getFullYear();
@@ -140,101 +193,122 @@
             return `${year}-${month}-${day}`;
         }
 
-        function getFormattedDateForDisplay(date) { // 新增函数，用于显示更友好的日期格式
+        function getFormattedDateForDisplay(date) {
             const year = date.getFullYear();
             const month = String(date.getMonth() + 1).padStart(2, '0');
             const day = String(date.getDate()).padStart(2, '0');
             const weekdayNames = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
             const weekday = weekdayNames[date.getDay()];
-            return `${year}-${month}-${day} ${weekday}`; // 例如： 2025-03-05 星期三
+            return `${year}-${month}-${day} ${weekday}`;
         }
 
+        function getTermWeek(date) {
+            const mondayOfThisWeek = new Date(date);
+            const day = mondayOfThisWeek.getDay();
+            const diff = day === 0 ? -6 : 1 - day;
+            mondayOfThisWeek.setDate(mondayOfThisWeek.getDate() + diff);
+            mondayOfThisWeek.setHours(0, 0, 0, 0);
 
-        function fetchAndDisplaySchedule(date) {
-            const formattedDate = formatDate(date); // 使用 formatDate 获取 YYYY-MM-DD 格式日期
-            const apiUrl = `https://kb.lyhc.top/api/schedule?date=${formattedDate}&timestamp=${Date.now()}`;
+            const start = new Date(TERM_START_MONDAY);
+            start.setHours(0, 0, 0, 0);
+
+            const diffDays = Math.round((mondayOfThisWeek - start) / (1000 * 60 * 60 * 24));
+            return Math.floor(diffDays / 7) + 1;
+        }
+
+        function parseWeekRange(text) {
+            const match = text.match(/(\d+)-(\d+)周/);
+            if (!match) return null;
+            return [parseInt(match[1]), parseInt(match[2])];
+        }
+
+        function isCourseInWeek(course, weekNum) {
+            const weekInfo = course.other_info.find(i => i.includes('周'));
+            if (!weekInfo) return true;
+            const range = parseWeekRange(weekInfo);
+            if (!range) return true;
+            return weekNum >= range[0] && weekNum <= range[1];
+        }
+
+        function displaySchedule(date) {
             const scheduleContainer = document.getElementById('schedule-container');
-            scheduleContainer.innerHTML = '<p>加载课程数据中...</p>';
+            const dayOfWeek = date.getDay();
 
-            const dayOfWeek = date.getDay(); // 使用传入的 date 参数获取星期几
             if (dayOfWeek === 0 || dayOfWeek === 6) {
-                scheduleContainer.innerHTML = '<p style="text-align:center; font-size:1.2em; color:#555; padding:20px;">休息啦，今天不上课 🎉</p>';
+                scheduleContainer.innerHTML = '<p style="text-align:center; font-size:1.2em; color:#555; padding:20px;">休息啦，今天不上课</p>';
+                weekDisplay.textContent = '';
                 return;
             }
 
-            fetch(apiUrl)
-                .then(response => { /* ... (fetch 成功处理代码，与之前相同) ... */
-                    if (!response.ok) {
-                        throw new Error(`HTTP 错误! 状态: ${response.status}`);
-                    }
-                    return response.json();
-                })
-                .then(scheduleData => { /* ... (数据展示代码，与之前相同) ... */
-                    scheduleContainer.innerHTML = '';
-                    if (Object.keys(scheduleData).length === 0) {
-                        scheduleContainer.innerHTML = '<p style="text-align:center; color:#777; padding:20px;">今天没有课程数据。</p>';
-                        return;
-                    }
-                    sections.forEach(sectionName => { /* ... (节次和课程展示代码，与之前相同) ... */
-                        const sectionDiv = document.createElement('div');
-                        sectionDiv.classList.add('section');
-                        const sectionTitle = document.createElement('div');
-                        sectionTitle.classList.add('section-title');
-                        sectionTitle.textContent = sectionName;
-                        const timeSpan = document.createElement('span');
-                        timeSpan.classList.add("time")
-                        timeSpan.textContent = sectionTimes[sectionName] || '';
-                        sectionTitle.appendChild(timeSpan);
-                        sectionDiv.appendChild(sectionTitle);
-                        if (scheduleData[sectionName] && scheduleData[sectionName].length > 0) {
-                            scheduleData[sectionName].forEach(course => {
-                                const courseDiv = document.createElement('div');
-                                courseDiv.classList.add('course');
-                                courseDiv.innerHTML = `
-                                    <span class="course-name">${course.course_name}</span>
-                                    <span class="classroom"><b>教室: <span style="color:#e74c3c;">${course.classroom}</span></b></span>
-                                    <span class="teacher">教师: ${course.teacher_name}</span>
-                                    <span class="other-info">${course.other_info.join(', ')}</span>
-                                `;
-                                sectionDiv.appendChild(courseDiv);
-                            });
-                        } else {
-                            const noCourseDiv = document.createElement('div');
-                            noCourseDiv.classList.add('no-course');
-                            noCourseDiv.textContent = '本节无课';
-                            sectionDiv.appendChild(noCourseDiv);
-                        }
-                        scheduleContainer.appendChild(sectionDiv);
+            const weekNum = getTermWeek(date);
+            if (weekNum < WEEK_RANGE[0] || weekNum > WEEK_RANGE[1]) {
+                scheduleContainer.innerHTML = `<p style="text-align:center; font-size:1.2em; color:#555; padding:20px;">当前第${weekNum}周，不在上课周次（${WEEK_RANGE[0]}-${WEEK_RANGE[1]}周）内</p>`;
+                weekDisplay.textContent = `第${weekNum}周（非上课周）`;
+                return;
+            }
+
+            weekDisplay.textContent = `第${weekNum}周`;
+
+            const weekday = dayOfWeek; // 1=周一 ... 5=周五
+            scheduleContainer.innerHTML = '';
+
+            sections.forEach((sectionName, index) => {
+                const sectionNum = index + 1;
+                const key = `${weekday}_${sectionNum}`;
+                const courses = (courseData[key] || []).filter(c => isCourseInWeek(c, weekNum));
+
+                const sectionDiv = document.createElement('div');
+                sectionDiv.classList.add('section');
+
+                const sectionTitle = document.createElement('div');
+                sectionTitle.classList.add('section-title');
+                sectionTitle.textContent = sectionName;
+                const timeSpan = document.createElement('span');
+                timeSpan.classList.add('time');
+                timeSpan.textContent = sectionTimes[sectionName] || '';
+                sectionTitle.appendChild(timeSpan);
+                sectionDiv.appendChild(sectionTitle);
+
+                if (courses.length > 0) {
+                    courses.forEach(course => {
+                        const courseDiv = document.createElement('div');
+                        courseDiv.classList.add('course');
+                        courseDiv.innerHTML = `
+                            <span class="course-name">${course.course_name}</span>
+                            <span class="classroom"><b>教室: <span style="color:#e74c3c;">${course.classroom}</span></b></span>
+                            <span class="teacher">教师: ${course.teacher_name}</span>
+                            <span class="other-info">${course.other_info.join(', ')}</span>
+                        `;
+                        sectionDiv.appendChild(courseDiv);
                     });
-                })
-                .catch(error => { /* ... (错误处理代码，与之前相同) ... */
-                    console.error('获取课程数据时出错:', error);
-                    scheduleContainer.innerHTML = '<p style="color:red;">无法加载课程数据，请检查网络连接或稍后重试。</p>';
-                });
+                } else {
+                    const noCourseDiv = document.createElement('div');
+                    noCourseDiv.classList.add('no-course');
+                    noCourseDiv.textContent = '本节无课';
+                    sectionDiv.appendChild(noCourseDiv);
+                }
+
+                scheduleContainer.appendChild(sectionDiv);
+            });
         }
 
         function loadTodaySchedule() {
-            currentDate = new Date(); // 更新 currentDate 为今天
-            const formattedDisplayDate = getFormattedDateForDisplay(currentDate); // 获取用于显示的日期格式
-            dateDisplay.textContent = formattedDisplayDate; // 设置日期显示元素内容
-            fetchAndDisplaySchedule(currentDate); // 传递 Date 对象给 fetchAndDisplaySchedule
+            currentDate = new Date();
+            dateDisplay.textContent = getFormattedDateForDisplay(currentDate);
+            displaySchedule(currentDate);
         }
 
-
         yesterdayBtn.addEventListener('click', () => {
-            currentDate.setDate(currentDate.getDate() - 1); // currentDate 减 1 天
-            const formattedDisplayDate = getFormattedDateForDisplay(currentDate);
-            dateDisplay.textContent = formattedDisplayDate; // 更新日期显示
-            fetchAndDisplaySchedule(currentDate); // 传递更新后的 currentDate
+            currentDate.setDate(currentDate.getDate() - 1);
+            dateDisplay.textContent = getFormattedDateForDisplay(currentDate);
+            displaySchedule(currentDate);
         });
 
         tomorrowBtn.addEventListener('click', () => {
-            currentDate.setDate(currentDate.getDate() + 1); // currentDate 加 1 天
-            const formattedDisplayDate = getFormattedDateForDisplay(currentDate);
-            dateDisplay.textContent = formattedDisplayDate; // 更新日期显示
-            fetchAndDisplaySchedule(currentDate); // 传递更新后的 currentDate
+            currentDate.setDate(currentDate.getDate() + 1);
+            dateDisplay.textContent = getFormattedDateForDisplay(currentDate);
+            displaySchedule(currentDate);
         });
-
 
         document.addEventListener('DOMContentLoaded', loadTodaySchedule);
     </script>
