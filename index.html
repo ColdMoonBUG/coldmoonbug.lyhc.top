@@ -285,13 +285,32 @@
 
 
     <script>
-        /* 冷月的UU破解工具：点按钮顺手把密码写进剪贴板，进蓝奏云后粘贴一次即可下载全部文件 */
+        /* 冷月的UU破解工具
+           优先用自家反代（worker/uu-proxy.js 部署在 uu.lyhc.top）：
+             打开即自动填好密码并自动解锁，直接看到文件列表。
+           反代没部署时，退回「打开蓝奏云 + 密码自动复制到剪贴板」。 */
         (function () {
             var PWD = 'fxyb';
+            var UU_PROXY = 'https://uu.lyhc.top'; /* 部署 Worker 后自动生效，无需改代码 */
+            var SHARE = '/b0umq647g';
             var link = document.getElementById('uuLink');
             var hint = document.getElementById('uuHint');
             if (!link || !hint) return;
             var idle = hint.innerHTML;
+            var proxied = false;
+
+            function useProxy() {
+                proxied = true;
+                link.href = UU_PROXY.replace(/\/$/, '') + SHARE;
+                idle = '打开即自动填好密码 · 无需手动输入，直接点文件下载';
+                hint.innerHTML = idle;
+            }
+
+            if (UU_PROXY) {
+                fetch(UU_PROXY.replace(/\/$/, '') + '/__ping', { mode: 'no-cors', cache: 'no-store' })
+                    .then(useProxy)
+                    .catch(function () { /* 没部署就保持剪贴板方案 */ });
+            }
 
             function fallbackCopy() {
                 var ta = document.createElement('textarea');
@@ -320,6 +339,7 @@
             }
 
             function copy() {
+                if (proxied) return; /* 已自动解锁，不需要复制密码 */
                 if (fallbackCopy()) { done(true); return; }
                 if (navigator.clipboard && window.isSecureContext) {
                     navigator.clipboard.writeText(PWD).then(function () { done(true); }, function () { done(false); });
