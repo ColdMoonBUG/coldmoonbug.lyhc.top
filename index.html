@@ -195,9 +195,6 @@
                                 </span>
                             </button>
                         </a>
-                        <div class="ai-hint" id="uuHint">
-                            密码 <b>fxyb</b> · 点按钮自动复制，进页面粘贴一次解锁全部文件
-                        </div>
                         <br />
                     </div>
                 </div>
@@ -286,33 +283,26 @@
 
     <script>
         /* 冷月的UU破解工具
-           优先用自家反代（worker/uu-proxy.js 部署在 uu.lyhc.top）：
-             打开即自动填好密码并自动解锁，直接看到文件列表。
-           反代没部署时，退回「打开蓝奏云 + 密码自动复制到剪贴板」。 */
+           反代（worker/uu-proxy.js → uu.lyhc.top）可用时，按钮直接进已自动填好密码的文件夹；
+           不可用时打开蓝奏云文件夹，并把密码静默写进剪贴板，粘贴一次即可。 */
         (function () {
             var PWD = 'fxyb';
-            var UU_PROXY = 'https://uu.lyhc.top'; /* 部署 Worker 后自动生效，无需改代码 */
+            var UU_PROXY = 'https://uu.lyhc.top';
             var SHARE = '/b0umq647g';
             var link = document.getElementById('uuLink');
-            var hint = document.getElementById('uuHint');
-            if (!link || !hint) return;
-            var idle = hint.innerHTML;
+            if (!link) return;
             var proxied = false;
-
-            function useProxy() {
-                proxied = true;
-                link.href = UU_PROXY.replace(/\/$/, '') + SHARE;
-                idle = '打开即自动填好密码 · 无需手动输入，直接点文件下载';
-                hint.innerHTML = idle;
-            }
 
             if (UU_PROXY) {
                 fetch(UU_PROXY.replace(/\/$/, '') + '/__ping', { mode: 'no-cors', cache: 'no-store' })
-                    .then(useProxy)
-                    .catch(function () { /* 没部署就保持剪贴板方案 */ });
+                    .then(function () {
+                        proxied = true;
+                        link.href = UU_PROXY.replace(/\/$/, '') + SHARE;
+                    })
+                    .catch(function () { /* 未部署则保持原链接 */ });
             }
 
-            function fallbackCopy() {
+            function silentCopy() {
                 var ta = document.createElement('textarea');
                 ta.value = PWD;
                 ta.setAttribute('readonly', '');
@@ -320,36 +310,13 @@
                 ta.style.top = '-1000px';
                 document.body.appendChild(ta);
                 ta.select();
-                ta.setSelectionRange(0, PWD.length);
-                var ok = false;
-                try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+                try { document.execCommand('copy'); } catch (e) { /* 忽略 */ }
                 document.body.removeChild(ta);
-                return ok;
             }
 
-            function done(ok) {
-                hint.innerHTML = ok
-                    ? '密码已复制 · 在新页面输入框按 Ctrl+V 后回车'
-                    : '复制被拦截，请手动输入密码 <b>' + PWD + '</b>';
-                hint.classList.toggle('is-copied', ok);
-                setTimeout(function () {
-                    hint.innerHTML = idle;
-                    hint.classList.remove('is-copied');
-                }, 6000);
-            }
-
-            function copy() {
-                if (proxied) return; /* 已自动解锁，不需要复制密码 */
-                if (fallbackCopy()) { done(true); return; }
-                if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(PWD).then(function () { done(true); }, function () { done(false); });
-                } else {
-                    done(false);
-                }
-            }
-
-            link.addEventListener('click', copy);
-            hint.addEventListener('click', copy);
+            link.addEventListener('click', function () {
+                if (!proxied) silentCopy();
+            });
         })();
     </script>
     <script src="js/indexscript.js"></script>
