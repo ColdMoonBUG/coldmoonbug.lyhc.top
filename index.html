@@ -181,7 +181,7 @@
                 </div>
                 <div class="button-container">
                     <div class="buttons">
-                        <a id="uuLink" href="https://lyhc.lanzouc.com/b0umq647g" target="_blank"
+                        <a id="uuLink" href="lanzou.html" target="_blank"
                             rel="noopener noreferrer">
                             <button class="blob-btn">
                                 冷月的UU破解工具
@@ -281,44 +281,6 @@
     </div>
 
 
-    <script>
-        /* 冷月的UU破解工具
-           反代（worker/uu-proxy.js → uu.lyhc.top）可用时，按钮直接进已自动填好密码的文件夹；
-           不可用时打开蓝奏云文件夹，并把密码静默写进剪贴板，粘贴一次即可。 */
-        (function () {
-            var PWD = 'fxyb';
-            var UU_PROXY = 'https://uu.lyhc.top';
-            var SHARE = '/b0umq647g';
-            var link = document.getElementById('uuLink');
-            if (!link) return;
-            var proxied = false;
-
-            if (UU_PROXY) {
-                fetch(UU_PROXY.replace(/\/$/, '') + '/__ping', { mode: 'no-cors', cache: 'no-store' })
-                    .then(function () {
-                        proxied = true;
-                        link.href = UU_PROXY.replace(/\/$/, '') + SHARE;
-                    })
-                    .catch(function () { /* 未部署则保持原链接 */ });
-            }
-
-            function silentCopy() {
-                var ta = document.createElement('textarea');
-                ta.value = PWD;
-                ta.setAttribute('readonly', '');
-                ta.style.position = 'fixed';
-                ta.style.top = '-1000px';
-                document.body.appendChild(ta);
-                ta.select();
-                try { document.execCommand('copy'); } catch (e) { /* 忽略 */ }
-                document.body.removeChild(ta);
-            }
-
-            link.addEventListener('click', function () {
-                if (!proxied) silentCopy();
-            });
-        })();
-    </script>
     <script src="js/indexscript.js"></script>
 </body>
 

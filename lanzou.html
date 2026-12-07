@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷月的UU破解工具 · 资源下载</title>
+    <meta name="description" content="UU破解工具资源库，点击即下载，无需密码。">
+    <style>
+        :root {
+            --cyan: #0fe0f5;
+            --cyan-dim: rgba(15, 224, 245, .35);
+            --bg: #0b1620;
+            --panel: rgba(255, 255, 255, .045);
+            --line: rgba(255, 255, 255, .09);
+            --text: #e8f4ff;
+            --muted: #8fa7ba;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 44px 16px 64px;
+            overflow-x: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(900px 520px at 12% -10%, rgba(15, 224, 245, .16), transparent 60%),
+                radial-gradient(760px 460px at 92% 8%, rgba(96, 120, 255, .14), transparent 62%),
+                linear-gradient(160deg, #08121b 0%, #0b1620 46%, #0a1119 100%);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .wrap {
+            width: 100%;
+            max-width: 780px;
+            min-width: 0;
+            margin: 0 auto;
+        }
+
+        .head {
+            margin-bottom: 22px;
+        }
+
+        .crumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .crumb a {
+            color: var(--muted);
+            text-decoration: none;
+            transition: color .25s;
+        }
+
+        .crumb a:hover {
+            color: var(--cyan);
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            line-height: 1.25;
+            background: linear-gradient(92deg, #ffffff 12%, #9ff6ff 58%, #46c9ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sub {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        .panel {
+            position: relative;
+            padding: 6px 18px 18px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 22px 50px -28px rgba(0, 0, 0, .9);
+        }
+
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 2px 12px;
+            border-bottom: 1px solid var(--line);
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            font-size: 12px;
+            color: #b9f4ff;
+            background: rgba(15, 224, 245, .12);
+            border: 1px solid var(--cyan-dim);
+            border-radius: 999px;
+        }
+
+        .tag::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            background: var(--cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--cyan);
+        }
+
+        .files {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .files li {
+            display: grid;
+            grid-template-columns: 42px minmax(0, 1fr) auto;
+            min-width: 0;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 2px;
+            border-bottom: 1px solid rgba(255, 255, 255, .055);
+        }
+
+        .files li:last-child {
+            border-bottom: 0;
+        }
+
+        .ext {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            color: #b6f2ff;
+            background: rgba(15, 224, 245, .1);
+            border: 1px solid var(--cyan-dim);
+            border-radius: 11px;
+        }
+
+
+
+        .fmeta {
+            min-width: 0;
+        }
+
+        .fname {
+            display: block;
+            font-size: 15px;
+            line-height: 1.45;
+            font-weight: 600;
+            color: #f2fbff;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .finfo {
+            display: block;
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .dl {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 18px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #06131a;
+            text-decoration: none;
+            white-space: nowrap;
+            background: linear-gradient(135deg, #22f0ff, #12a9d8);
+            border-radius: 999px;
+            transition: transform .2s, box-shadow .25s, filter .25s;
+            box-shadow: 0 8px 20px -10px rgba(15, 224, 245, .9);
+        }
+
+        .dl:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+            box-shadow: 0 12px 26px -10px rgba(15, 224, 245, 1);
+        }
+
+        .dl.alt {
+            color: #cfe9f6;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, .16);
+            box-shadow: none;
+        }
+
+        .dl.alt:hover {
+            color: #fff;
+            border-color: var(--cyan-dim);
+        }
+
+        .footer {
+            margin-top: 18px;
+            font-size: 12.5px;
+            line-height: 1.8;
+            color: var(--muted);
+        }
+
+        .footer a {
+            color: #9ad9e8;
+        }
+
+        .warn {
+            margin: 14px 0 0;
+            padding: 10px 14px;
+            font-size: 12.5px;
+            line-height: 1.7;
+            color: #ffd9a0;
+            background: rgba(255, 176, 32, .1);
+            border: 1px solid rgba(255, 176, 32, .3);
+            border-radius: 12px;
+        }
+
+        .state {
+            padding: 34px 4px;
+            font-size: 13.5px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .state.error {
+            color: #ffb3b3;
+        }
+
+        .skel {
+            height: 68px;
+            border-bottom: 1px solid rgba(255, 255, 255, .055);
+            background: linear-gradient(90deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .08), rgba(255, 255, 255, .04));
+            background-size: 200% 100%;
+            animation: slide 1.3s linear infinite;
+        }
+
+        @keyframes slide {
+            from {
+                background-position: 200% 0;
+            }
+
+            to {
+                background-position: -200% 0;
+            }
+        }
+
+        @media (max-width: 560px) {
+            body {
+                padding: 30px 12px 48px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .panel {
+                padding: 4px 14px 16px;
+                border-radius: 15px;
+            }
+
+            .files li {
+                grid-template-columns: 38px minmax(0, 1fr);
+                min-width: 0;
+                row-gap: 10px;
+                padding: 14px 0;
+            }
+
+            .ext {
+                width: 38px;
+                height: 38px;
+            }
+
+            .dl {
+                grid-column: 2;
+                justify-self: start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header class="head">
+            <div class="crumb">
+                <a href="index.html">← 返回首页</a>
+                <span>·</span>
+                <a id="rawLink" href="https://lyhc.lanzouc.com/b0umq647g" target="_blank"
+                    rel="noopener noreferrer">蓝奏云原始页面</a>
+            </div>
+            <h1>冷月的UU破解工具</h1>
+            <p class="sub">点「下载」直接开始，不需要输入密码。</p>
+        </header>
+
+        <section class="panel">
+            <div class="meta">
+                <span class="tag" id="folder">正在读取资源列表</span>
+                <span id="updated"></span>
+            </div>
+            <ul class="files" id="list">
+                <li class="skel"></li>
+                <li class="skel"></li>
+                <li class="skel"></li>
+            </ul>
+            <div class="state" id="state" hidden></div>
+            <div class="warn" id="warn" hidden></div>
+        </section>
+
+        <p class="footer">
+            直链由 GitHub Actions 每 30 分钟刷新一次；Chrome 首次下载可能询问「是否保留」，点保留即可。
+            如果链接提示失效，点上方
+            <a href="https://lyhc.lanzouc.com/b0umq647g" target="_blank" rel="noopener noreferrer">蓝奏云原始页面</a>
+            即可，密码 <code>fxyb</code>。
+        </p>
+    </div>
+
+    <script>
+        (function () {
+            var DATA = 'data/lanzou.json';
+            var MIRROR = 'https://raw.githubusercontent.com/ColdMoonBUG/coldmoonbug.lyhc.top/' +
+                'lanzou-data/data/lanzou.json';
+            var STALE_HOURS = 4;
+            var el = {
+                list: document.getElementById('list'),
+                folder: document.getElementById('folder'),
+                updated: document.getElementById('updated'),
+                state: document.getElementById('state'),
+                warn: document.getElementById('warn')
+            };
+
+            function ext(name) {
+                var m = /\.([a-z0-9]{1,5})$/i.exec(name || '');
+                var e = m ? m[1].toUpperCase() : 'FILE';
+                return e.length > 4 ? e.slice(0, 4) : e;
+            }
+
+            function ago(iso) {
+                var t = Date.parse(iso);
+                if (isNaN(t)) return '';
+                var min = Math.round((Date.now() - t) / 60000);
+                if (min < 1) return '刚刚更新';
+                if (min < 60) return min + ' 分钟前更新';
+                var h = Math.round(min / 60);
+                if (h < 24) return h + ' 小时前更新';
+                return Math.round(h / 24) + ' 天前更新';
+            }
+
+            function fail(msg) {
+                el.list.innerHTML = '';
+                el.state.hidden = false;
+                el.state.className = 'state error';
+                el.state.innerHTML = msg + '<br>可直接前往 <a href="https://lyhc.lanzouc.com/b0umq647g" ' +
+                    'target="_blank" rel="noopener noreferrer" style="color:#9ad9e8">蓝奏云原始页面</a>（密码 fxyb）。';
+            }
+
+            function render(data) {
+                if (!data || !data.files || !data.files.length) return fail('资源列表为空。');
+
+                el.folder.textContent = data.folder || '蓝奏云文件夹';
+                el.updated.textContent = ago(data.updatedAt) +
+                    ' · ' + data.files.length + ' 个文件' +
+                    (data.resolved && data.resolved < data.files.length ? '（' + data.resolved + ' 个可直连）' : '');
+                if (data.shareUrl) document.getElementById('rawLink').href = data.shareUrl;
+
+                var t = Date.parse(data.updatedAt);
+                if (!isNaN(t) && Date.now() - t > STALE_HOURS * 3600e3) {
+                    el.warn.hidden = false;
+                    el.warn.textContent = '这份直链清单生成已超过 ' + STALE_HOURS +
+                        ' 小时，部分链接可能过期。若下载失败，请使用「蓝奏云原始页面」。';
+                }
+
+                el.list.innerHTML = '';
+                data.files.forEach(function (f) {
+                    var li = document.createElement('li');
+
+                    var badge = document.createElement('span');
+                    badge.className = 'ext';
+                    badge.textContent = ext(f.name);
+
+                    var meta = document.createElement('div');
+                    meta.className = 'fmeta';
+                    var name = document.createElement('span');
+                    name.className = 'fname';
+                    name.textContent = f.name;
+                    var info = document.createElement('span');
+                    info.className = 'finfo';
+                    info.textContent = [f.size, f.time].filter(Boolean).join(' · ');
+                    meta.appendChild(name);
+                    if (info.textContent) meta.appendChild(info);
+
+                    var a = document.createElement('a');
+                    a.className = 'dl';
+                    a.textContent = '下载';
+                    if (f.direct) {
+                        a.href = f.direct;
+                        a.setAttribute('rel', 'noopener noreferrer');
+                        a.setAttribute('download', '');
+                    } else {
+                        a.href = f.page;
+                        a.target = '_blank';
+                        a.className = 'dl alt';
+                        a.textContent = '蓝奏云页';
+                        a.setAttribute('rel', 'noopener noreferrer');
+                    }
+
+                    li.appendChild(badge);
+                    li.appendChild(meta);
+                    li.appendChild(a);
+                    el.list.appendChild(li);
+                });
+
+                el.state.hidden = true;
+            }
+
+            function load(url) {
+                var ctrl = window.AbortController ? new AbortController() : null;
+                var timer = setTimeout(function () {
+                    if (ctrl) ctrl.abort();
+                }, 6000);
+                return fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now(), {
+                    cache: 'no-store',
+                    signal: ctrl ? ctrl.signal : undefined
+                }).then(function (r) {
+                    clearTimeout(timer);
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                });
+            }
+
+            /* 两个来源都试：同源快照 + GitHub Actions 定时刷新的数据分支；谁先到先用谁，后来更新的再覆盖 */
+            var best = null;
+
+            function consider(v) {
+                if (!v || !v.files || !v.files.length) return;
+                var t = Date.parse(v.updatedAt) || 0;
+                if (!best || t > (Date.parse(best.updatedAt) || 0)) {
+                    best = v;
+                    render(v);
+                }
+            }
+
+            var settled = 0;
+            [DATA, MIRROR].forEach(function (src) {
+                load(src).then(consider, function () { }).then(function () {
+                    settled += 1;
+                    if (settled === 2 && !best) fail('暂时读不到资源清单。');
+                });
+            });
+        })();
+    </script>
+</body>
+
+</html>
