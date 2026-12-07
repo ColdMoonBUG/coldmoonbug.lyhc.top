@@ -473,7 +473,21 @@ footer:hover p {
     background: rgba(0, 0, 0, 0.42);
     border: 1px solid rgba(15, 224, 245, 0.35);
     border-radius: 999px;
+    cursor: pointer;
     user-select: none;
+    transition: color .3s, border-color .3s, background .3s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.ai-hint:hover {
+    color: #ffffff;
+    border-color: rgba(15, 224, 245, 0.75);
+}
+
+.ai-hint.is-copied {
+    color: #b8ffe6;
+    border-color: rgba(0, 255, 204, 0.8);
+    background: rgba(0, 60, 50, 0.55);
 }
 
 .ai-hint b {

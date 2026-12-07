@@ -181,7 +181,8 @@
                 </div>
                 <div class="button-container">
                     <div class="buttons">
-                        <a href="lanzou.html" target="_blank" rel="noopener noreferrer">
+                        <a id="uuLink" href="https://lyhc.lanzouc.com/b0umq647g" target="_blank"
+                            rel="noopener noreferrer">
                             <button class="blob-btn">
                                 冷月的UU破解工具
                                 <span class="blob-btn__inner">
@@ -194,8 +195,8 @@
                                 </span>
                             </button>
                         </a>
-                        <div class="ai-hint">
-                            UU破解资源库 · 免密码直达文件列表，可逐个下载
+                        <div class="ai-hint" id="uuHint">
+                            密码 <b>fxyb</b> · 点按钮自动复制，进页面粘贴一次解锁全部文件
                         </div>
                         <br />
                     </div>
@@ -283,6 +284,54 @@
     </div>
 
 
+    <script>
+        /* 冷月的UU破解工具：点按钮顺手把密码写进剪贴板，进蓝奏云后粘贴一次即可下载全部文件 */
+        (function () {
+            var PWD = 'fxyb';
+            var link = document.getElementById('uuLink');
+            var hint = document.getElementById('uuHint');
+            if (!link || !hint) return;
+            var idle = hint.innerHTML;
+
+            function fallbackCopy() {
+                var ta = document.createElement('textarea');
+                ta.value = PWD;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.top = '-1000px';
+                document.body.appendChild(ta);
+                ta.select();
+                ta.setSelectionRange(0, PWD.length);
+                var ok = false;
+                try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+                document.body.removeChild(ta);
+                return ok;
+            }
+
+            function done(ok) {
+                hint.innerHTML = ok
+                    ? '密码已复制 · 在新页面输入框按 Ctrl+V 后回车'
+                    : '复制被拦截，请手动输入密码 <b>' + PWD + '</b>';
+                hint.classList.toggle('is-copied', ok);
+                setTimeout(function () {
+                    hint.innerHTML = idle;
+                    hint.classList.remove('is-copied');
+                }, 6000);
+            }
+
+            function copy() {
+                if (fallbackCopy()) { done(true); return; }
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(PWD).then(function () { done(true); }, function () { done(false); });
+                } else {
+                    done(false);
+                }
+            }
+
+            link.addEventListener('click', copy);
+            hint.addEventListener('click', copy);
+        })();
+    </script>
     <script src="js/indexscript.js"></script>
 </body>
 
