@@ -337,7 +337,7 @@
         </section>
 
         <p class="footer">
-            直链由 GitHub Actions 每 30 分钟刷新一次；Chrome 首次下载可能询问「是否保留」，点保留即可。
+            直链由 GitHub Actions 每小时刷新一次；Chrome 首次下载可能询问「是否保留」，点保留即可。
             如果链接提示失效，点上方
             <a href="https://lyhc.lanzouc.com/b0umq647g" target="_blank" rel="noopener noreferrer">蓝奏云原始页面</a>
             即可，密码 <code>fxyb</code>。
@@ -347,8 +347,6 @@
     <script>
         (function () {
             var DATA = 'data/lanzou.json';
-            var MIRROR = 'https://raw.githubusercontent.com/ColdMoonBUG/coldmoonbug.lyhc.top/' +
-                'lanzou-data/data/lanzou.json';
             var STALE_HOURS = 4;
             var el = {
                 list: document.getElementById('list'),
@@ -446,8 +444,8 @@
                 var ctrl = window.AbortController ? new AbortController() : null;
                 var timer = setTimeout(function () {
                     if (ctrl) ctrl.abort();
-                }, 6000);
-                return fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now(), {
+                }, 8000);
+                return fetch(url + '?t=' + Date.now(), {
                     cache: 'no-store',
                     signal: ctrl ? ctrl.signal : undefined
                 }).then(function (r) {
@@ -457,24 +455,10 @@
                 });
             }
 
-            /* 两个来源都试：同源快照 + GitHub Actions 定时刷新的数据分支；谁先到先用谁，后来更新的再覆盖 */
-            var best = null;
-
-            function consider(v) {
-                if (!v || !v.files || !v.files.length) return;
-                var t = Date.parse(v.updatedAt) || 0;
-                if (!best || t > (Date.parse(best.updatedAt) || 0)) {
-                    best = v;
-                    render(v);
-                }
-            }
-
-            var settled = 0;
-            [DATA, MIRROR].forEach(function (src) {
-                load(src).then(consider, function () { }).then(function () {
-                    settled += 1;
-                    if (settled === 2 && !best) fail('暂时读不到资源清单。');
-                });
+            load(DATA).then(function (data) {
+                render(data);
+            }).catch(function (e) {
+                fail('暂时读不到资源清单（' + (e && e.message ? e.message : '网络异常') + '）。');
             });
         })();
     </script>

@@ -211,6 +211,27 @@ def resolve_direct(page_url):
     raise RuntimeError('未取到直链（模板可能变化）')
 
 
+def link_alive(url, timeout=25):
+    """轻量探测：能拿到 206/200 且带数据，就算这条直链仍然有效"""
+    try:
+        body, code, hdr, _ = fetch(url, extra={'Range': 'bytes=0-1023'},
+                                   timeout=timeout, tries=3)
+        return code in (200, 206) and len(body) > 256
+    except Exception:
+        return False
+
+
+def load_previous():
+    """读上一次的清单，能复用的直链就不重新换，减少无谓改动"""
+    try:
+        with open(OUT, 'r', encoding='utf-8') as fp:
+            data = json.load(fp)
+        return {(f.get('name'), f.get('size')): f.get('direct')
+                for f in data.get('files', []) if f.get('direct')}
+    except Exception:
+        return {}
+
+
 def main():
     log('分享页：%s' % SHARE)
     share_html = ''
@@ -230,8 +251,15 @@ def main():
     params, files = list_files(share_html)
     log('文件夹「%s」，共 %d 个文件' % (params.get('name') or '', len(files)))
 
+    previous = load_previous()
     ok = 0
     for f in files:
+        old = previous.get((f['name'], f['size']))
+        if old and link_alive(old):
+            f['direct'] = old
+            ok += 1
+            log('  = %s 沿用上一条直链' % f['name'])
+            continue
         for attempt in range(3):
             try:
                 link, _ = resolve_direct(f['page'])

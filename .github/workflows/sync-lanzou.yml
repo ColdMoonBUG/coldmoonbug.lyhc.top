@@ -2,7 +2,7 @@ name: 同步蓝奏云直链
 
 on:
   schedule:
-    - cron: '*/30 * * * *'   # 每 30 分钟刷新一次直链（蓝奏云直链有时效）
+    - cron: '0 * * * *'   # 每小时刷新一次直链（有效则复用，变更才提交）
   workflow_dispatch:
 
 permissions:
@@ -26,15 +26,14 @@ jobs:
         run: python3 tools/lanzou-sync.py
         continue-on-error: true   # 失败就保留旧清单，页面不会挂
 
-      - name: 推送到 lanzou-data 分支（保持 main 干净）
+      - name: 清单有变化才提交
         run: |
-          if [ ! -s data/lanzou.json ]; then
-            echo "未生成清单，跳过"
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B lanzou-data
-          git add -f data/lanzou.json
-          git commit -m "data: 刷新蓝奏云直链 $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push -f origin lanzou-data
+          git add data/lanzou.json
+          if git diff --cached --quiet; then
+            echo "清单无变化"
+            exit 0
+          fi
+          git commit -m "chore(data): 刷新蓝奏云直链 [skip ci]"
+          git push
